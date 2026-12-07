@@ -150,46 +150,12 @@ elif winver > 22621:
     isMoment4 = True
 
 
-def evaluate_simple_expression(expression: str):  # supported expressions are of form x +/- y
-        tokens = re.split(r'(\+|\-)', expression)
-        result = int(tokens[0].strip())
-
-        for i in range(1, len(tokens), 2):
-            operator = tokens[i].strip()
-            operand = int(tokens[i + 1].strip())
-
-            if operator == "+":
-                result += operand
-            elif operator == "-":
-                result -= operand
-        return result
-
-def evaluate_expression_string(d, s: str, offset=0):
-    def evaluate_match_time(match):
-        expression=extract_sec_from_format(match.group(1))
-        return str(datetime.datetime.fromtimestamp(d+int(expression[1])).strftime(expression[0]))
-    def evaluate_match(match):
-        expression = match.group(1)
-        if re.fullmatch(r'\d+(\s*[\+\-]\s*\d+)*', expression):  # a valid expression is of form x +/- y
-            return str(evaluate_simple_expression(expression))
-        else:
-            return match.group(0)  # Return the original text if not a valid expression
-
-    time_formated = re.sub(r'\(([^)]*\{sec([+-]\d*)\})\)', evaluate_match_time, s)  # a valid expression is of (*{sec+/-N})
-    time_formated = datetime.datetime.fromtimestamp(d-offset).strftime(time_formated)
-    time_formated = re.sub(r'\{([^}]*)\}', evaluate_match, time_formated)  # a valid expression is of {*}
-    return time_formated
-
-def extract_sec_from_format(expression: str):
-    extract_sec=re.findall(r'(.*)(\{sec([+-]\d*)\})$', expression) # a valid expression is of {sec+/-N} where N is any integer
-    result=[]
-    if extract_sec.__len__()>0 and extract_sec[0][1] != '':
-        result.append(extract_sec[0][0])
-        result.append(extract_sec[0][2])
-    else:
-        result.append(expression)
-        result.append(0)
-    return result
+# Funções de processamento de expressões importadas do módulo novo expression_utils
+from expression_utils import (
+    evaluate_simple_expression,
+    evaluate_expression_string,
+    extract_sec_from_format,
+)
 
 def getColors() -> list:
     colors = ['215,226,228', '160,174,183', '101,116,134', '81,92,107', '69,78,94', '41,47,64', '15,18,36', '239,105,80']
